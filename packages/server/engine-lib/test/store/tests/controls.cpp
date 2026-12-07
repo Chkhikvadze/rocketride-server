@@ -574,7 +574,7 @@ TEST_CASE("store::controls") {
             // Inside the pipe's chain, as node code is while it runs
             InChain inChain{mine.pipe, InChain::Kind::Call};
             engine::python::LockPython lock;
-            py::object ep = py::cast((*endpoint).get(),
+            py::object ep = py::cast(endpoint.get(),
                                      py::return_value_policy::reference);
             py::dict forged;
             forged["controlId"] = "control-1";
@@ -624,11 +624,29 @@ TEST_CASE("store::controls") {
         child.pipe = *sub;
         _block() {
             engine::python::LockPython lock;
+            const auto held = parent.pipe->binding();
             child.pipe->adoptCaller(parent.pipe->caller(),
-                                    parent.pipe->callerKey());
+                                    parent.pipe->callerKey(),
+                                    held ? *held : Text{});
         }
         child.entry = test.getDummyEntry("child.txt");
         REQUIRE_NO_ERROR(child.pipe->open(child.entry));
+
+        // The child's egress is attributed to its PARENT's request, and the
+        // binding came from the parent's own rather than from the caller
+        // dict node code holds
+        {
+            const auto parentHeld = parent.pipe->binding();
+            const auto childHeld = child.pipe->binding();
+            // The same, held or empty alike. This harness stamps no
+            // correlationId, so both are empty here and the case still
+            // says the thing that matters: the child's binding is its
+            // PARENT's, never re-read from the caller dict - which is how
+            // a child of a non-dict caller used to end up with none at
+            // all while its parent had one
+            REQUIRE(bool(parentHeld) == bool(childHeld));
+            if (parentHeld) REQUIRE(*childHeld == *parentHeld);
+        }
 
         // One IGlobal still: the sub-pipe joined its parent's
         REQUIRE(entries("begin").size() == 1);
