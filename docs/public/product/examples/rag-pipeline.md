@@ -118,6 +118,24 @@ Save this as `rag.pipe`:
 | `llm_1` | `llm_openai` | Receives the question + retrieved context and generates an answer using GPT-4o. |
 | `target_1` | `response_answers` | Returns the answer to the caller. |
 
+To answer with Claude, replace `llm_1` with an `llm_anthropic` node and export
+`ROCKETRIDE_ANTHROPIC_KEY`. The embedding node stays `embedding_openai`, so the
+OpenAI key is still needed for the vectors:
+
+```json
+{
+  "id": "llm_1",
+  "provider": "llm_anthropic",
+  "config": {
+    "profile": "claude-sonnet-4-6",
+    "apikey": "${ROCKETRIDE_ANTHROPIC_KEY}"
+  },
+  "input": [
+    { "lane": "questions", "from": "store_1" }
+  ]
+}
+```
+
 ## Start the pipeline
 
 ```bash

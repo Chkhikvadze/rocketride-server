@@ -25,6 +25,19 @@ credential store, and no key that grants access to more than one provider.
 }
 ```
 
+The same for Anthropic:
+
+```json
+{
+  "id": "llm_1",
+  "provider": "llm_anthropic",
+  "config": {
+    "profile": "claude-sonnet-4-6",
+    "claude-sonnet-4-6": { "apikey": "${ROCKETRIDE_ANTHROPIC_KEY}" }
+  }
+}
+```
+
 Nodes use `${ENV_VAR}` substitution so the key itself never has to appear in the
 `.pipe` file. Only `ROCKETRIDE_`-prefixed variables are substituted — a
 reference to any other variable is replaced with `<REDACTED>`. See [Best Practices: Credential management](/guides/best-practices#credential-management)
