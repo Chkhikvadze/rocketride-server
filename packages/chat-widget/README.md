@@ -3,7 +3,7 @@
 <h1 align="center">RocketRide Chat Widget</h1>
 
 <p align="center">
-  Embed a brandable AI chat on any web page — one script tag, zero frameworks.
+  Embed a brandable AI chat on any web page: one script tag, zero frameworks.
 </p>
 
 <p align="center">
@@ -14,8 +14,8 @@
 
 `rocketride-chat-widget` is a framework-free chat UI for [RocketRide](https://rocketride.org) pipelines. One lean browser bundle (no React, no CSS frameworks) gives you two consumption modes:
 
-- **Floating chat bubble** — a single `<script>` tag adds a launcher button to the corner of your site that opens a chat panel.
-- **Inline web component** — place `<rocketride-chat>` anywhere in your markup, like a help panel or a docs sidebar.
+- **Floating chat bubble**: a single `<script>` tag adds a launcher button to the corner of your site that opens a chat panel.
+- **Inline web component**: place `<rocketride-chat>` anywhere in your markup, like a help panel or a docs sidebar.
 
 Both modes render inside shadow DOM, so your page's CSS cannot break the widget and the widget's CSS cannot leak into your page. Branding is done with attributes and CSS custom properties.
 
@@ -24,21 +24,21 @@ Both modes render inside shadow DOM, so your page's CSS cannot break the widget 
 You need two values, both produced by your pipeline's **chat source node** when the pipeline is running:
 
 - the **engine URL** (e.g. `http://localhost:5565`), and
-- the pipeline's **Public Authorization Key** — the `{public_auth}` value from the `{host}/chat?auth={public_auth}` link the chat node publishes. Public keys are prefixed `pk_`.
+- the pipeline's **Public Authorization Key**: the `{public_auth}` value from the `{host}/chat?auth={public_auth}` link the chat node publishes. Public keys are prefixed `pk_`.
 
 > **Never use the engine API key** (`ROCKETRIDE_APIKEY`) or any private token in a web page. See [Security](#security-public-auth-key-only).
 
 ### Getting the bundle
 
-`rocketride-chat-widget` is **not published to a package registry yet** — today you build the bundle from this repository and serve it yourself:
+`rocketride-chat-widget` is **not published to a package registry yet**; today you build the bundle from this repository and serve it yourself:
 
 ```bash
 ./builder chat-widget:build          # -> packages/chat-widget/dist/rocketride-chat.js
 ```
 
-Copy `dist/rocketride-chat.js` (and its `.map`, if you want source maps in production) next to your site's other static assets. Every snippet below uses `/js/rocketride-chat.js` as that self-hosted path — substitute wherever you put it. See [Local development](#local-development) for the full build.
+Copy `dist/rocketride-chat.js` (and its `.map`, if you want source maps in production) next to your site's other static assets. Every snippet below uses `/js/rocketride-chat.js` as that self-hosted path; substitute wherever you put it. See [Local development](#local-development) for the full build.
 
-Once the package is published to npm the same snippets work unchanged against a CDN — swap the `src` for `https://unpkg.com/rocketride-chat-widget@1.3.0/dist/rocketride-chat.js` (or the jsDelivr equivalent) and use `npm install rocketride-chat-widget` for the bundler flow. Whether the repo publishes this package, and under which release workflow, is still an open maintainer decision; treat every registry/CDN reference in this document as "once published".
+Once the package is published to npm the same snippets work unchanged against a CDN: swap the `src` for `https://unpkg.com/rocketride-chat-widget@1.3.0/dist/rocketride-chat.js` (or the jsDelivr equivalent) and use `npm install rocketride-chat-widget` for the bundler flow. Whether the repo publishes this package, and under which release workflow, is still an open maintainer decision; treat every registry/CDN reference in this document as "once published".
 
 ### Option 1 — floating chat bubble (one script tag)
 
@@ -81,7 +81,7 @@ The same bundle also registers the `<rocketride-chat>` custom element (with a pl
 
 The element fills its container (and keeps a 320px minimum height), so give it a sized parent.
 
-With a bundler, add the package and import it once — the import registers the element. Until the package is on npm, point your dependency at the built folder (`"rocketride-chat-widget": "file:../path/to/packages/chat-widget"`) or at the `.tgz` produced by `npm pack` in that directory; **once published** the same thing installs by name:
+With a bundler, add the package and import it once; the import registers the element. Until the package is on npm, point your dependency at the built folder (`"rocketride-chat-widget": "file:../path/to/packages/chat-widget"`) or at the `.tgz` produced by `npm pack` in that directory; **once published** the same thing installs by name:
 
 ```bash
 # NPM (once published)
@@ -128,14 +128,14 @@ You build your `.pipe` - and the widget puts a chat UI on it, anywhere on the we
 **The widget must only ever be configured with a pipeline's PUBLIC Authorization Key.**
 
 - **Where to find it:** when a pipeline with a chat source node is running, the node publishes a link of the form `{host}/chat?auth={public_auth}` along with the key itself (labeled _Public Authorization Key_, prefixed `pk_`). That `pk_…` value is what goes into the widget's `auth` / `data-auth`.
-- **What it grants:** the public key is scoped to that one running pipeline's chat interface. It both authenticates the connection and addresses the pipeline — the widget needs nothing else.
-- **What must never appear in a page:** the RocketRide engine API key (`ROCKETRIDE_APIKEY`) or any private task token (`tk_…`). Anything in an HTML attribute is readable by every visitor via _View Source_. The widget also never falls back to ambient environment credentials — the only credential it will ever send is the one you set explicitly.
+- **What it grants:** the public key is scoped to that one running pipeline's chat interface. It both authenticates the connection and addresses the pipeline; the widget needs nothing else.
+- **What must never appear in a page:** the RocketRide engine API key (`ROCKETRIDE_APIKEY`) or any private task token (`tk_…`). Anything in an HTML attribute is readable by every visitor via _View Source_. The widget also never falls back to ambient environment credentials; the only credential it will ever send is the one you set explicitly.
 - **Treat it like a public endpoint:** anyone with the page (and therefore the key) can chat with that pipeline. Restarting the pipeline issues a new public key, so an old key can be retired by republishing. Apply the same rate limiting / abuse protection you would give any public form.
 
 ### Exposing an engine to browsers (CORS and TLS)
 
-- **CORS.** By default the engine's web endpoints accept requests from any `localhost` / `127.0.0.1` origin (any port) — enough for local development. To embed the widget on a real site, set the `RR_CORS_ORIGINS` environment variable on the engine to a comma-separated list of allowed origins (e.g. `RR_CORS_ORIGINS=https://www.example.com`).
-- **TLS is required off-loopback.** The widget refuses to open a connection when `engine-url` is cleartext (`http:` / `ws:`) against a non-loopback host, and reports it as a connection error: the SDK maps a non-TLS URL to a plain `ws:` socket, which would put the auth key and every message on the wire unencrypted. `http://localhost:5565` and other loopback hosts (`127.0.0.0/8`, `::1`, `*.localhost`) stay allowed for local development; everything else needs `https:` / `wss:` — in practice, put the engine behind a TLS-terminating reverse proxy and use that URL.
+- **CORS.** By default the engine's web endpoints accept requests from any `localhost` / `127.0.0.1` origin (any port), which is enough for local development. To embed the widget on a real site, set the `RR_CORS_ORIGINS` environment variable on the engine to a comma-separated list of allowed origins (e.g. `RR_CORS_ORIGINS=https://www.example.com`).
+- **TLS is required off-loopback.** The widget refuses to open a connection when `engine-url` is cleartext (`http:` / `ws:`) against a non-loopback host, and reports it as a connection error: the SDK maps a non-TLS URL to a plain `ws:` socket, which would put the auth key and every message on the wire unencrypted. `http://localhost:5565` and other loopback hosts (`127.0.0.0/8`, `::1`, `*.localhost`) stay allowed for local development; everything else needs `https:` / `wss:`: in practice, put the engine behind a TLS-terminating reverse proxy and use that URL.
 - **Mixed content.** Browsers separately block insecure connections from `https` pages, so an `https` embedding page needs an `https` `engine-url` regardless (the SDK upgrades it to a secure WebSocket automatically).
 - **Don't expose more than you need.** The page only needs to reach the engine's chat endpoint; keep engine management interfaces off the public network.
 
@@ -143,12 +143,12 @@ You build your `.pipe` - and the widget puts a chat UI on it, anywhere on the we
 
 ## `<rocketride-chat>` attributes
 
-All attributes are observed — changing them on a live element takes effect immediately. Changing `engine-url` or `auth` tears down the connection and reconnects.
+All attributes are observed; changing them on a live element takes effect immediately. Changing `engine-url` or `auth` tears down the connection and reconnects.
 
 | Attribute     | Required | Default                       | Description                                                                                                                                      |
 | ------------- | -------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `engine-url`  | Yes      | -                             | RocketRide engine URL, e.g. `https://engine.example.com`. `http(s)` or `ws(s)` accepted; converted to WebSocket internally. Cleartext `http:`/`ws:` is refused unless the host is loopback — see [Security](#security-public-auth-key-only). |
-| `auth`        | Yes      | -                             | The pipeline's **PUBLIC** Authorization Key (`pk_…`). Never an engine API key or private token — see [Security](#security-public-auth-key-only). |
+| `engine-url`  | Yes      | -                             | RocketRide engine URL, e.g. `https://engine.example.com`. `http(s)` or `ws(s)` accepted; converted to WebSocket internally. Cleartext `http:`/`ws:` is refused unless the host is loopback; see [Security](#security-public-auth-key-only). |
+| `auth`        | Yes      | -                             | The pipeline's **PUBLIC** Authorization Key (`pk_…`). Never an engine API key or private token; see [Security](#security-public-auth-key-only). |
 | `title`       | No       | `RocketRide Assistant`        | Header title. Note: `title` is also a global HTML attribute, so browsers additionally show it as a hover tooltip on the element.                 |
 | `accent`      | No       | `#5f2167` (RocketRide violet) | Brand accent color; any CSS color value. Shorthand for setting `--rr-accent`.                                                                    |
 | `welcome`     | No       | (none)                        | Assistant-styled welcome bubble shown before the first exchange. Not sent to the pipeline as history.                                            |
@@ -176,7 +176,7 @@ Values are trimmed; empty strings count as absent. The launcher is a real `<butt
 
 ## Theming
 
-Brand the widget with CSS custom properties. They inherit through the shadow boundary, so you can set them on the element itself, any ancestor, or `:root` — host-set values win over the widget's defaults in **both** light and dark themes.
+Brand the widget with CSS custom properties. They inherit through the shadow boundary, so you can set them on the element itself, any ancestor, or `:root`; host-set values win over the widget's defaults in **both** light and dark themes.
 
 | Custom property    | Light default                          | Dark default                | Applies to                                  |
 | ------------------ | -------------------------------------- | --------------------------- | ------------------------------------------- |
@@ -200,7 +200,7 @@ rocketride-chat,
 }
 ```
 
-The `accent` attribute (or `data-accent`) is a convenience for the common case — it just sets `--rr-accent`. In bubble mode the loader host element carries the selector `[data-rocketride-chat-bubble]`.
+The `accent` attribute (or `data-accent`) is a convenience for the common case; it just sets `--rr-accent`. In bubble mode the loader host element carries the selector `[data-rocketride-chat-bubble]`.
 
 ## Events
 
@@ -262,7 +262,7 @@ Model output is untrusted input. The widget never assigns raw model text to `inn
 - paragraphs and line breaks
 - fenced code blocks (` ```lang `) and inline `` `code` ``
 - `**bold**`
-- links — markdown `[label](url)` and bare URLs — for `http(s)` URLs **only**, emitted with `rel="noopener noreferrer" target="_blank"`; `javascript:`, `data:` and every other scheme is never linkified
+- links: markdown `[label](url)` and bare URLs, for `http(s)` URLs **only**, emitted with `rel="noopener noreferrer" target="_blank"`; `javascript:`, `data:` and every other scheme is never linkified
 
 The produced HTML contains only `p`, `br`, `pre`, `code`, `strong`, and `a` tags built by the widget itself. There is no external markdown dependency.
 
@@ -277,19 +277,19 @@ The produced HTML contains only `p`, `br`, `pre`, `code`, `strong`, and `a` tags
 
 ## Limitations
 
-Answers currently render when they are complete: the widget shows the pipeline's live status ("thinking") line while the request is processed, then displays the full answer once the pipeline returns it. Token-by-token streaming of the answer text is an engine capability that hasn't shipped yet — when it does, the widget will pick it up transparently through the same SDK, with no integration changes on your side. Also note: one widget talks to one pipeline (one public key), only the most recent conversation history (last 6 messages) is replayed to the pipeline for context, and the transcript lives in memory only — reloading the page starts a fresh conversation.
+Answers currently render when they are complete: the widget shows the pipeline's live status ("thinking") line while the request is processed, then displays the full answer once the pipeline returns it. Token-by-token streaming of the answer text is an engine capability that hasn't shipped yet; when it does, the widget will pick it up transparently through the same SDK, with no integration changes on your side. Also note: one widget talks to one pipeline (one public key), only the most recent conversation history (last 6 messages) is replayed to the pipeline for context, and the transcript lives in memory only; reloading the page starts a fresh conversation.
 
 ## Troubleshooting
 
 | Symptom                                          | Likely cause and fix                                                                                                                                                      |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The bubble never appears                         | The script tag is missing `data-engine-url`, or uses `type="module"` (which hides `document.currentScript` from the loader). Use a classic `<script … defer>` tag.        |
-| Header stuck on _Connecting…_                    | Engine not reachable — wrong `engine-url`, engine not running, or a firewall in between. The widget keeps retrying automatically; check the browser devtools Network tab. |
-| _Offline_ with an error banner                   | The engine rejected the connection — usually a wrong or stale auth key. Verify you're using the current **public** key (`pk_…`); restarting a pipeline issues a new one.  |
+| Header stuck on _Connecting…_                    | Engine not reachable: wrong `engine-url`, engine not running, or a firewall in between. The widget keeps retrying automatically; check the browser devtools Network tab. |
+| _Offline_ with an error banner                   | The engine rejected the connection, usually a wrong or stale auth key. Verify you're using the current **public** key (`pk_…`); restarting a pipeline issues a new one.  |
 | Works on `localhost`, fails on the deployed site | Set `RR_CORS_ORIGINS` on the engine to your site's origin, and make sure an `https` page uses an `https` engine URL (browsers block mixed content).                       |
-| Send button disabled                             | Not connected yet — wait for _Online_ (input stays usable so you can type meanwhile). The input itself is only disabled while a reply is pending.                         |
+| Send button disabled                             | Not connected yet: wait for _Online_ (input stays usable so you can type meanwhile). The input itself is only disabled while a reply is pending.                         |
 | "Not connected yet" notice after sending         | The message was submitted while offline; it is not queued. Wait for _Online_ and send again.                                                                              |
-| Widget ignores my page's CSS                     | By design — shadow DOM isolates styles. Brand it with the `--rr-*` custom properties or the attributes instead.                                                           |
+| Widget ignores my page's CSS                     | By design: shadow DOM isolates styles. Brand it with the `--rr-*` custom properties or the attributes instead.                                                           |
 | Two bubbles on the page                          | Two loader script tags each carry `data-engine-url`; the loader is idempotent per tag, not per page. Remove one.                                                          |
 
 ## Local development
@@ -316,7 +316,7 @@ pnpm --filter rocketride-chat-widget typecheck
 | `dist/rocketride-chat.js`     | IIFE bundle for `<script src>` (global `RocketRideChat`; the file you self-host, and the `unpkg`/`jsdelivr` entry once published) |
 | `dist/types/`                 | TypeScript declarations                                                          |
 
-A demo page showing both modes with live theming controls is included at `packages/chat-widget/demo/index.html` — build the bundle, serve the package folder statically (e.g. `npx serve packages/chat-widget`), and open `/demo/`. All auth values in the demo are placeholders; paste your own pipeline's public key.
+A demo page showing both modes with live theming controls is included at `packages/chat-widget/demo/index.html`; build the bundle, serve the package folder statically (e.g. `npx serve packages/chat-widget`), and open `/demo/`. All auth values in the demo are placeholders; paste your own pipeline's public key.
 
 ## Links
 
