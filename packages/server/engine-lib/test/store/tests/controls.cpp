@@ -624,11 +624,24 @@ TEST_CASE("store::controls") {
         child.pipe = *sub;
         _block() {
             engine::python::LockPython lock;
+            const auto held = parent.pipe->binding();
             child.pipe->adoptCaller(parent.pipe->caller(),
-                                    parent.pipe->callerKey());
+                                    parent.pipe->callerKey(),
+                                    held ? *held : Text{});
         }
         child.entry = test.getDummyEntry("child.txt");
         REQUIRE_NO_ERROR(child.pipe->open(child.entry));
+
+        // The child's egress is attributed to its PARENT's request, and the
+        // binding came from the parent's own rather than from the caller
+        // dict node code holds
+        {
+            const auto parentHeld = parent.pipe->binding();
+            const auto childHeld = child.pipe->binding();
+            REQUIRE(parentHeld);
+            REQUIRE(childHeld);
+            REQUIRE(*childHeld == *parentHeld);
+        }
 
         // One IGlobal still: the sub-pipe joined its parent's
         REQUIRE(entries("begin").size() == 1);
