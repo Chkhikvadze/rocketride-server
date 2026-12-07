@@ -93,8 +93,8 @@ elided):
 -        "profile": "openai-4o",
 -        "openai-4o": {
 -          "apikey": "${ROCKETRIDE_OPENAI_KEY}"
-+        "profile": "claude",
-+        "claude": {
++        "profile": "claude-sonnet-4-6",
++        "claude-sonnet-4-6": {
 +          "apikey": "${ROCKETRIDE_ANTHROPIC_KEY}"
          },
          "parameters": {}
