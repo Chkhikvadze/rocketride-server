@@ -109,7 +109,7 @@ def test_a_count_that_is_not_a_number_does_not_fail_the_answer():
 
 
 def test_a_count_too_large_to_be_one_does_not_fail_the_answer():
-    """The result object takes a whole number up to 2**31 - 1; a count beyond it is left out, not a failed write."""
+    """The node writes a count up to 2**31 - 1; a count beyond it is left out, not a failed write."""
     node = _response_node()
     answer = Answer()
     answer.setAnswer('one')
@@ -136,15 +136,16 @@ def test_the_sum_of_many_large_counts_stays_within_what_the_result_holds():
     assert response['tokens'] == {'input': 2**31 - 1, 'output': 3, 'cache_read': 0, 'cache_creation': 0}
 
 
-def test_the_bound_is_what_the_engines_result_object_takes():
-    """The engine stores a whole number as a 32-bit int. If it comes to take more, the bound can move with it."""
+def test_the_bound_is_within_what_the_engines_result_object_takes():
+    """The engine stores a whole number in 64 bits (#3716): the bound and the number after it are both kept exactly."""
     from response.IInstance import _MAX_COUNT
 
     result = rocketlib.IJson()
     result['tokens'] = {'input': _MAX_COUNT}
     assert result['tokens']['input'] == _MAX_COUNT
-    with pytest.raises(RuntimeError, match='Unable to cast'):
-        result['tokens'] = {'input': _MAX_COUNT + 1}
+    result['tokens'] = {'input': _MAX_COUNT + 1}
+    assert result['tokens']['input'] == _MAX_COUNT + 1
+    assert type(result['tokens']['input']) is int
 
 
 def _anthropic_chat(monkeypatch, bodies):
