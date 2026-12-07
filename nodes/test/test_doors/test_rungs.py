@@ -493,7 +493,12 @@ async def rig(tmp_path_factory):
     from rocketride import RocketRideClient
 
     # Step 1: a server on this machine, and a store on its disk
-    uri = os.getenv('ROCKETRIDE_URI', 'http://127.0.0.1:5565')
+    # Opt-in on an explicit server: the rung test deploys probes, publishes to @public and writes databases there
+    uri = os.getenv('ROCKETRIDE_URI', '')
+    if not uri or os.getenv('RR_TEST_LIVE_SERVER') != '1':
+        pytest.skip(
+            'set ROCKETRIDE_URI to a test server and RR_TEST_LIVE_SERVER=1 to run (the nodes:test bracket sets both)'
+        )
     if urlparse(uri).hostname not in LOCAL_HOSTS:
         pytest.skip(f'{uri} is not on this machine; the rung test deploys to @public')
     store = _store_root()
@@ -734,9 +739,10 @@ async def test_each_scope_word_reaches_its_scope_through_the_caller(rig, rung):
 @pytest.mark.parametrize('rung', RUNGS)
 async def test_a_team_the_caller_is_no_member_of_and_a_word_that_is_no_scope_are_refused(rig, rung):
     """A team of nobody and every word that is no scope are refused on both doors, writing nothing."""
-    # A team of nobody, the two rungs that are no storage, an identity, a bare word, a path: each on both doors
+    # A team of nobody, the two rungs that are no storage, an identity (a person's: =team/<tid> is a scope word),
+    # a bare word, a path: each on both doors
     stranger = f'@not-a-team-{rig.nonce}'
-    words = (stranger, '@spec', '@public', f'=team/{rig.team}', 'team', '@team/x')
+    words = (stranger, '@spec', '@public', f'=user/{rig.user}', 'team', '@team/x')
     ops = [{'op': 'state.put', 'key': rig.key('refused'), 'value': 1, 'scope': word} for word in words]
     ops += [
         {'op': 'files.write', 'path': f'{rig.folder}/refused-{index}.txt', 'text': 'x', 'scope': word}
