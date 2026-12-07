@@ -25,7 +25,7 @@ helm install rocketride deploy/helm/rocketride/ --values my-values.yaml --dry-ru
 helm install rocketride deploy/helm/rocketride/ --values my-values.yaml
 ```
 
-The chart refuses to render until credentials are configured, set
+The chart refuses to render until credentials are configured. Set
 `engine.secrets` or `engine.existingSecret` in your values file first (see
 the table below).
 
@@ -46,7 +46,7 @@ The chart deploys the same published engine image the
 | Value | What it does |
 | --- | --- |
 | `engine.image.repository` / `engine.image.tag` | Engine image; pin a version tag in production |
-| `engine.env` | Plain environment for the pods (goes into a ConfigMap), log level, worker threads, and any non-secret engine settings |
+| `engine.env` | Plain environment for the pods (goes into a ConfigMap): log level, worker threads, and any non-secret engine settings |
 | `engine.secrets` | Provider credentials (`ROCKETRIDE_OPENAI_API_KEY`, …): rendered into a Kubernetes Secret and referenced from node config as `${VAR}`. Names must start with `ROCKETRIDE_`: the engine resolves only that prefix and replaces any other `${VAR}` reference with the literal `<REDACTED>` |
 | `engine.existingSecret` (+ `existingSecretChecksum`) | Use a secret you manage instead of chart-created; bump the checksum on rotation to force a rollout |
 | `engine.resources` | Requests/limits (defaults: 250m/512Mi requested, 2 CPU/2Gi limit) |
@@ -63,7 +63,7 @@ Four ready-made examples under
 [`deploy/helm/examples/`](https://github.com/rocketride-org/rocketride-server/tree/develop/deploy/helm/examples)
 show the common setups:
 
-- **`external-postgres.yaml`**, wire the engine to an external Postgres:
+- **`external-postgres.yaml`**: wire the engine to an external Postgres:
 
   ```bash
   helm install rocketride deploy/helm/rocketride/ -f deploy/helm/examples/external-postgres.yaml
